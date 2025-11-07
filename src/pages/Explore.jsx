@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
 import Layout from "../components/Layout";
+import { onAuthStateChanged } from "firebase/auth";
+import { auth } from "../firebase";
 
 export default function Explore() {
   const [posts, setPosts] = useState([]);
@@ -7,14 +9,23 @@ export default function Explore() {
   const [imageUrl, setImageUrl] = useState("");
   const [user, setUser] = useState(null);
 
-  // Load posts + user
-  useEffect(() => {
-    const savedPosts = JSON.parse(localStorage.getItem("posts")) || [];
-    setPosts(savedPosts);
+  // Listen to Firebase auth state
+useEffect(() => {
+  const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
+    if (firebaseUser) {
+      setUser({
+        email: firebaseUser.email,
+        name: firebaseUser.displayName || firebaseUser.email.split("@")[0],
+        avatar: `https://api.dicebear.com/7.x/avataaars/svg?seed=${firebaseUser.displayName || firebaseUser.email.split("@")[0]}`,
+      });
+    } else {
+      setUser(null);
+    }
+  });
 
-    const loggedIn = JSON.parse(localStorage.getItem("loggedInUser"));
-    if (loggedIn) setUser(loggedIn);
-  }, []);
+  return () => unsubscribe();
+}, []);
+
 
   const handlePost = (e) => {
     e.preventDefault();
