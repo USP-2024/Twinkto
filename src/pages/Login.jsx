@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { signInWithEmailAndPassword } from "firebase/auth";
+import { signInWithEmailAndPassword, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { auth } from "../firebase";
 import { useNavigate } from "react-router-dom";
 import Layout from "../components/Layout";
@@ -11,26 +11,37 @@ export default function Login() {
   const [error, setError] = useState("");
 
   const handleLogin = async (e) => {
-  e.preventDefault();
-  setError("");
+    e.preventDefault();
+    setError("");
 
-  try {
-    // Firebase login
-    await signInWithEmailAndPassword(auth, email, password);
+    try {
+      // 🔹 Set persistence so login survives page reload
+      await setPersistence(auth, browserLocalPersistence);
 
-    // Redirect on success
-    navigate("/home");
-  } catch (err) {
-  console.error("Firebase login error:", err.code, "-", err.message); // <-- added
-  if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
-    setError("Invalid email or password. Please try again.");
-  } else if (err.code === "auth/network-request-failed") {
-    setError("Network error. Please check your connection.");
-  } else {
-    setError(`Login failed: ${err.message}`);
-  }
+      // 🔹 Sign in user
+      await signInWithEmailAndPassword(auth, email, password);
+
+      // 🔹 Redirect on success
+      navigate("/home");
+    } catch (err) {
+      console.error("Firebase login error:", err.code, "-", err.message);
+      if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
+        setError("Invalid email or password. Please try again.");
+      } else if (err.code === "auth/network-request-failed") {
+        setError("Network error. Please check your connection.");
+      } else {
+        setError(`Login failed: ${err.message}`);
+      }
+    }
+  };
+
+  return (
+    <Layout>
+      {/* ... rest of your JSX ... */}
+    </Layout>
+  );
 }
-};
+
 
 
   return (
