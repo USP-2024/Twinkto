@@ -54,12 +54,15 @@ export default function Register() {
     alert("🎉 Account created successfully! Please login.");
     navigate("/login");
   } catch (err) {
-    if (err.code === "auth/email-already-in-use") {
-      setError("User already exists with this email.");
-    } else {
-      setError("Failed to register. Please try again.");
-    }
+  console.error("Firebase signup error:", err.code, "-", err.message); // <-- added
+  if (err.code === "auth/email-already-in-use") {
+    setError("User already exists with this email.");
+  } else if (err.code === "auth/network-request-failed") {
+    setError("Network error. Please check your connection.");
+  } else {
+    setError(`Failed to register: ${err.message}`);
   }
+}
 };
 
 

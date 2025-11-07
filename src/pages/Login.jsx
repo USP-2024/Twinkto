@@ -21,8 +21,15 @@ export default function Login() {
     // Redirect on success
     navigate("/home");
   } catch (err) {
+  console.error("Firebase login error:", err.code, "-", err.message); // <-- added
+  if (err.code === "auth/user-not-found" || err.code === "auth/wrong-password") {
     setError("Invalid email or password. Please try again.");
+  } else if (err.code === "auth/network-request-failed") {
+    setError("Network error. Please check your connection.");
+  } else {
+    setError(`Login failed: ${err.message}`);
   }
+}
 };
 
 
