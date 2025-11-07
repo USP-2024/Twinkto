@@ -1,7 +1,5 @@
 import { useState, useEffect } from "react";
 import Layout from "../components/Layout";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../firebase";
 
 export default function Profile() {
   const [user, setUser] = useState(null);
