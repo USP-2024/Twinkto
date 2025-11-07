@@ -9,32 +9,34 @@ export default function Profile() {
   const [editName, setEditName] = useState("");
   const [editBio, setEditBio] = useState("");
 
-  // Listen to Firebase auth changes
+  // Load the logged-in user from localStorage
   useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (firebaseUser) => {
-      if (firebaseUser) {
-        // User is logged in
-        setUser({
-          email: firebaseUser.email,
-          name: firebaseUser.displayName || firebaseUser.email.split("@")[0],
-          bio: "✨ Dreamer. Creator. Sharing life’s sparkling moments.",
-        });
-        setEditName(firebaseUser.displayName || firebaseUser.email.split("@")[0]);
-        setEditBio("✨ Dreamer. Creator. Sharing life’s sparkling moments.");
-      } else {
-        // User not logged in
-        setUser(null);
-      }
-    });
-
-    return () => unsubscribe();
+    const storedUser = JSON.parse(localStorage.getItem("loggedInUser"));
+    if (storedUser) {
+      setUser(storedUser);
+      setEditName(storedUser.name || "");
+      setEditBio(
+        storedUser.bio ||
+          "✨ Dreamer. Creator. Sharing life’s sparkling moments."
+      );
+    }
   }, []);
 
   const handleSave = () => {
     if (!user) return;
+
+    // Update the logged-in user
     const updatedUser = { ...user, name: editName, bio: editBio };
     setUser(updatedUser);
-    // Optionally, you could save extra user data in Firestore here
+    localStorage.setItem("loggedInUser", JSON.stringify(updatedUser));
+
+    // Also update inside the users array
+    const users = JSON.parse(localStorage.getItem("users")) || [];
+    const updatedUsers = users.map((u) =>
+      u.email === user.email ? updatedUser : u
+    );
+    localStorage.setItem("users", JSON.stringify(updatedUsers));
+
     setIsEditing(false);
   };
 
